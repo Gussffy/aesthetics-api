@@ -64,6 +64,7 @@ public class AestheticServiceService {
                 updatedService.getPrice(),
                 updatedService.getDurationMinutes(),
                 updatedService.getActive()
+
         );
     }
 

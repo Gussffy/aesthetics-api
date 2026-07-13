@@ -1,6 +1,5 @@
 package com.gustavo.aestheticsapi;
 
-import com.gustavo.aestheticsapi.domain.entity.AestheticService;
 import com.gustavo.aestheticsapi.domain.entity.Appointment;
 import com.gustavo.aestheticsapi.domain.entity.Payment;
 import com.gustavo.aestheticsapi.domain.enums.PaymentMethod;
@@ -40,16 +39,11 @@ class PaymentServiceTest {
     private PaymentService paymentService;
 
     @Test
-    void should_create_payment_using_service_price() {
+    void should_create_payment_using_fixed_fee() {
         PaymentRequestDTO request = new PaymentRequestDTO(1L, PaymentMethod.PIX);
-
-        AestheticService service = new AestheticService();
-        service.setId(2L);
-        service.setPrice(new BigDecimal("180.00"));
 
         Appointment appointment = new Appointment();
         appointment.setId(1L);
-        appointment.setService(service);
 
         when(appointmentRepository.findById(1L)).thenReturn(Optional.of(appointment));
         when(paymentRepository.save(any(Payment.class))).thenAnswer(invocation -> {
@@ -63,13 +57,13 @@ class PaymentServiceTest {
         assertThat(response.id()).isEqualTo(10L);
         assertThat(response.appointmentId()).isEqualTo(1L);
         assertThat(response.paymentMethod()).isEqualTo(PaymentMethod.PIX);
-        assertThat(response.paymentStatus()).isEqualTo(PaymentStatus.PENDING);
-        assertThat(response.amount()).isEqualByComparingTo("180.00");
+        assertThat(response.paymentStatus()).isEqualTo(PaymentStatus.PAID);
+        assertThat(response.amount()).isEqualByComparingTo("0.99");
 
         ArgumentCaptor<Payment> captor = ArgumentCaptor.forClass(Payment.class);
         verify(paymentRepository).save(captor.capture());
-        assertThat(captor.getValue().getAmount()).isEqualByComparingTo("180.00");
-        assertThat(captor.getValue().getPaymentStatus()).isEqualTo(PaymentStatus.PENDING);
+        assertThat(captor.getValue().getAmount()).isEqualByComparingTo("0.99");
+        assertThat(captor.getValue().getPaymentStatus()).isEqualTo(PaymentStatus.PAID);
     }
 
     @Test
@@ -109,4 +103,3 @@ class PaymentServiceTest {
         assertThrows(ResourceNotFoundException.class, () -> paymentService.findByAppointmentId(999L));
     }
 }
-

@@ -5,8 +5,10 @@ import com.gustavo.aestheticsapi.domain.entity.Appointment;
 import com.gustavo.aestheticsapi.domain.entity.Branch;
 import com.gustavo.aestheticsapi.domain.entity.BranchAestheticService;
 import com.gustavo.aestheticsapi.domain.entity.Establishment;
+import com.gustavo.aestheticsapi.domain.entity.Payment;
 import com.gustavo.aestheticsapi.domain.entity.User;
 import com.gustavo.aestheticsapi.domain.enums.AppointmentStatus;
+import com.gustavo.aestheticsapi.domain.enums.PaymentMethod;
 import com.gustavo.aestheticsapi.dto.AppointmentRequestDTO;
 import com.gustavo.aestheticsapi.dto.AppointmentResponseDTO;
 import com.gustavo.aestheticsapi.exception.AppointmentException;
@@ -19,6 +21,7 @@ import com.gustavo.aestheticsapi.repository.BranchAestheticServiceRepository;
 import com.gustavo.aestheticsapi.repository.BranchRepository;
 import com.gustavo.aestheticsapi.repository.UserRepository;
 import com.gustavo.aestheticsapi.service.AppointmentService;
+import com.gustavo.aestheticsapi.service.PaymentService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -54,13 +57,16 @@ class AppointmentServiceTest {
     @Mock
     private BranchAestheticServiceRepository branchAestheticServiceRepository;
 
+    @Mock
+    private PaymentService paymentService;
+
     @InjectMocks
     private AppointmentService appointmentService;
 
     @Test
     void should_create_appointment_with_pending_status() {
         LocalDateTime scheduledAt = LocalDateTime.now().plusDays(1);
-        AppointmentRequestDTO request = new AppointmentRequestDTO(1L, 2L, 10L, 20L, scheduledAt);
+        AppointmentRequestDTO request = new AppointmentRequestDTO(1L, 2L, 10L, 20L, scheduledAt, PaymentMethod.PIX);
 
         Establishment establishment = establishment(10L);
         Branch branch = branch(20L, establishment);
@@ -82,6 +88,11 @@ class AppointmentServiceTest {
             toSave.setId(100L);
             return toSave;
         });
+        when(paymentService.createAppointmentFee(any(Appointment.class), any(PaymentMethod.class))).thenAnswer(invocation -> {
+            Payment payment = new Payment();
+            payment.setId(200L);
+            return payment;
+        });
 
         AppointmentResponseDTO response = appointmentService.create(request);
 
@@ -94,6 +105,7 @@ class AppointmentServiceTest {
         verify(appointmentRepository).save(captor.capture());
         assertThat(captor.getValue().getEstablishment().getId()).isEqualTo(10L);
         assertThat(captor.getValue().getBranch().getId()).isEqualTo(20L);
+        verify(paymentService).createAppointmentFee(captor.getValue(), PaymentMethod.PIX);
     }
 
     @Test
@@ -103,7 +115,8 @@ class AppointmentServiceTest {
                 2L,
                 10L,
                 20L,
-                LocalDateTime.now().minusMinutes(1)
+                LocalDateTime.now().minusMinutes(1),
+                PaymentMethod.PIX
         );
 
         assertThrows(AppointmentException.class, () -> appointmentService.create(request));
@@ -116,7 +129,8 @@ class AppointmentServiceTest {
                 2L,
                 10L,
                 20L,
-                LocalDateTime.now().plusHours(2)
+                LocalDateTime.now().plusHours(2),
+                PaymentMethod.PIX
         );
 
         Establishment differentEstablishment = establishment(999L);
@@ -134,7 +148,8 @@ class AppointmentServiceTest {
                 2L,
                 10L,
                 20L,
-                LocalDateTime.now().plusHours(2)
+                LocalDateTime.now().plusHours(2),
+                PaymentMethod.PIX
         );
 
         Establishment establishment = establishment(10L);
@@ -158,7 +173,7 @@ class AppointmentServiceTest {
     @Test
     void should_throw_when_client_already_has_conflicting_appointment() {
         LocalDateTime scheduledAt = LocalDateTime.now().plusDays(1);
-        AppointmentRequestDTO request = new AppointmentRequestDTO(1L, 2L, 10L, 20L, scheduledAt);
+        AppointmentRequestDTO request = new AppointmentRequestDTO(1L, 2L, 10L, 20L, scheduledAt, PaymentMethod.PIX);
 
         Establishment establishment = establishment(10L);
         Branch branch = branch(20L, establishment);
@@ -232,4 +247,3 @@ class AppointmentServiceTest {
         return service;
     }
 }
-

@@ -2,6 +2,7 @@ package com.gustavo.aestheticsapi.service;
 
 import com.gustavo.aestheticsapi.domain.entity.Appointment;
 import com.gustavo.aestheticsapi.domain.entity.Payment;
+import com.gustavo.aestheticsapi.domain.enums.PaymentMethod;
 import com.gustavo.aestheticsapi.domain.enums.PaymentStatus;
 import com.gustavo.aestheticsapi.dto.PaymentRequestDTO;
 import com.gustavo.aestheticsapi.dto.PaymentResponseDTO;
@@ -11,9 +12,13 @@ import com.gustavo.aestheticsapi.repository.PaymentRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
+
 @Service
 @RequiredArgsConstructor
 public class PaymentService {
+
+    private static final BigDecimal SERVICE_FEE = new BigDecimal("0.99");
 
     private final PaymentRepository paymentRepository;
     private final AppointmentRepository appointmentRepository;
@@ -22,16 +27,7 @@ public class PaymentService {
 
         Appointment appointment = appointmentRepository.findById(request.appointmentId())
                 .orElseThrow(() -> new ResourceNotFoundException("Agendamento não encontrado com id: " + request.appointmentId()));
-
-
-        Payment payment = new Payment();
-
-        payment.setAppointment(appointment);
-        payment.setPaymentMethod(request.paymentMethod());
-        payment.setAmount(appointment.getService().getPrice());
-        payment.setPaymentStatus(PaymentStatus.PENDING);
-
-        Payment savedPayment = paymentRepository.save(payment);
+        Payment savedPayment = paymentRepository.save(buildPayment(appointment, request.paymentMethod()));
 
         return new PaymentResponseDTO(
                 savedPayment.getId(),
@@ -40,6 +36,19 @@ public class PaymentService {
                 savedPayment.getPaymentStatus(),
                 savedPayment.getAmount(),
                 savedPayment.getPaidAt());
+    }
+
+    public Payment createAppointmentFee(Appointment appointment, PaymentMethod paymentMethod) {
+        return paymentRepository.save(buildPayment(appointment, paymentMethod));
+    }
+
+    private Payment buildPayment(Appointment appointment, PaymentMethod paymentMethod) {
+        Payment payment = new Payment();
+        payment.setAppointment(appointment);
+        payment.setPaymentMethod(paymentMethod);
+        payment.setAmount(SERVICE_FEE);
+        payment.setPaymentStatus(PaymentStatus.PAID);
+        return payment;
     }
 
     public PaymentResponseDTO findByAppointmentId(Long appointmentId) {

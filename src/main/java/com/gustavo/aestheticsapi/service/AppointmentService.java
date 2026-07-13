@@ -24,6 +24,7 @@ public class AppointmentService {
     private final AestheticeServiceRepository aestheticeServiceRepository;
     private final BranchRepository branchRepository;
     private final BranchAestheticServiceRepository branchAestheticServiceRepository;
+    private final PaymentService paymentService;
 
     public AppointmentResponseDTO create(AppointmentRequestDTO request) {
 
@@ -72,6 +73,7 @@ public class AppointmentService {
         appointment.setStatus(AppointmentStatus.PENDING);
 
         Appointment savedAppointment = appointmentRepository.save(appointment);
+        paymentService.createAppointmentFee(savedAppointment, request.paymentMethod());
 
         return new AppointmentResponseDTO(
                 savedAppointment.getId(),
