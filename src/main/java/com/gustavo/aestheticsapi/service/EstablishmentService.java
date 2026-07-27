@@ -5,6 +5,7 @@ import com.gustavo.aestheticsapi.domain.entity.User;
 import com.gustavo.aestheticsapi.domain.enums.UserRole;
 import com.gustavo.aestheticsapi.dto.EstablishmentRequestDTO;
 import com.gustavo.aestheticsapi.dto.EstablishmentResponseDTO;
+import com.gustavo.aestheticsapi.dto.PublicEstablishmentResponseDTO;
 import com.gustavo.aestheticsapi.dto.UserResponseDTO;
 import com.gustavo.aestheticsapi.exception.ConflictException;
 import com.gustavo.aestheticsapi.exception.ResourceNotFoundException;
@@ -129,5 +130,14 @@ public class EstablishmentService {
     public Establishment findBySlug(String slug) {
         return establishmentRepository.findBySlug(slug)
                 .orElseThrow(() -> new ResourceNotFoundException("Estabelecimento não encontrado com slug: " + slug));
+    }
+
+    public PublicEstablishmentResponseDTO findPublicBySlug(String slug) {
+        Establishment establishment = findBySlug(slug);
+        return new PublicEstablishmentResponseDTO(
+                establishment.getId(),
+                establishment.getName(),
+                establishment.getSlug()
+        );
     }
 }

@@ -98,6 +98,24 @@ public class AestheticServiceService {
                 .toList();
     }
 
+    public List<AestheticServiceResponseDTO> findActiveBySlug(String slug) {
+        Establishment establishment = establishmentRepository.findBySlug(slug)
+                .orElseThrow(() -> new ResourceNotFoundException("Estabelecimento não encontrado: " + slug));
+
+        return serviceRepository.findByEstablishmentIdAndActiveTrue(establishment.getId())
+                .stream()
+                .map(service -> new AestheticServiceResponseDTO(
+                        service.getId(),
+                        service.getName(),
+                        service.getDescription(),
+                        service.getCategory(),
+                        service.getPrice(),
+                        service.getDurationMinutes(),
+                        service.getActive()
+                ))
+                .toList();
+    }
+
     public List<AestheticServiceResponseDTO> findAll() {
         List<AestheticService> services = serviceRepository.findAll();
         return services.stream()
