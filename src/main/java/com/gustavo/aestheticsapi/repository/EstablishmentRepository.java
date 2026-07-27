@@ -7,9 +7,11 @@ import java.util.Optional;
 
 public interface EstablishmentRepository extends JpaRepository<Establishment, Long> {
 
-    Optional<Establishment> findByEmail(String email);
+    Optional<Establishment> findBySlug(String slug);
 
-    Optional<Establishment> findByDomain(String domain);
+    boolean existsBySlug(String slug);
 
-    boolean existsByEmail(String email);
+    Optional<Establishment> findByOwnerEmail(String ownerEmail);
+
+    boolean existsByOwnerEmail(String ownerEmail);
 }

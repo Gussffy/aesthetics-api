@@ -24,13 +24,10 @@ public class Establishment {
     private String name;
 
     @Column(nullable = false, unique = true)
-    private String email;
+    private String slug;
 
-    @Column(nullable = false, unique = true)
-    private String cnpj;
-
-    @Column(nullable = false, unique = true)
-    private String domain;
+    @Column(nullable = false)
+    private String ownerEmail;
 
     @Column(nullable = false)
     private Boolean active = true;

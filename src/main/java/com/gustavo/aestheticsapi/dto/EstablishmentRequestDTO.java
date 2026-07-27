@@ -5,8 +5,7 @@ import jakarta.validation.constraints.NotBlank;
 
 public record EstablishmentRequestDTO(
         @NotBlank String name,
-        @Email @NotBlank String email,
-        @NotBlank String cnpj,
-        @NotBlank String domain
+        @NotBlank String slug,
+        @Email @NotBlank String ownerEmail
 ) {
 }

@@ -43,7 +43,7 @@ public class User implements UserDetails {
     private UserRole role;
 
     @ManyToOne
-    @JoinColumn(name = "establishment_id", nullable = false)
+    @JoinColumn(name = "establishment_id")
     private Establishment establishment;
 
     @ManyToOne
