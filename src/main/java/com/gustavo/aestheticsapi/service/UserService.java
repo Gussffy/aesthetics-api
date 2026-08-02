@@ -28,6 +28,7 @@ public class UserService {
         user.setEmail(request.email());
         user.setPassword(passwordEncoder.encode(request.password()));
         user.setRole(UserRole.CLIENT);
+        user.setFirstAccess(false);
 
         User savedUser = userRepository.save(user);
         return new UserResponseDTO(
@@ -44,6 +45,7 @@ public class UserService {
         user.setEmail(email);
         user.setPassword(passwordEncoder.encode(UUID.randomUUID().toString()));
         user.setRole(UserRole.OWNER);
+        user.setFirstAccess(true);
         user.setEstablishment(establishment);
 
         User savedUser = userRepository.save(user);

@@ -46,6 +46,7 @@ public class EstablishmentService {
         owner.setEmail(request.ownerEmail());
         owner.setPassword(passwordEncoder.encode(UUID.randomUUID().toString()));
         owner.setRole(UserRole.OWNER);
+        owner.setFirstAccess(true);
         owner.setEstablishment(savedEstablishment);
         userRepository.save(owner);
 

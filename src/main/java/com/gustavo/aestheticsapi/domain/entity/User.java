@@ -42,6 +42,9 @@ public class User implements UserDetails {
     @Enumerated(EnumType.STRING)
     private UserRole role;
 
+    @Column(nullable = false)
+    private Boolean firstAccess = true;
+
     @ManyToOne
     @JoinColumn(name = "establishment_id")
     private Establishment establishment;

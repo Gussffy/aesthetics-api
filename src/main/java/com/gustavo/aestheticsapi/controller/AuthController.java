@@ -2,6 +2,7 @@ package com.gustavo.aestheticsapi.controller;
 
 import com.gustavo.aestheticsapi.dto.AuthRequestDTO;
 import com.gustavo.aestheticsapi.dto.AuthResponseDTO;
+import com.gustavo.aestheticsapi.dto.FirstAccessRequestDTO;
 import com.gustavo.aestheticsapi.service.AuthService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -21,6 +22,11 @@ public class AuthController {
     @PostMapping("/login")
     public ResponseEntity<AuthResponseDTO> login(@RequestBody @Valid AuthRequestDTO request) {
         return ResponseEntity.ok(authService.login(request));
+    }
+
+    @PostMapping("/first-access")
+    public ResponseEntity<AuthResponseDTO> completeFirstAccess(@RequestBody @Valid FirstAccessRequestDTO request) {
+        return ResponseEntity.ok(authService.completeFirstAccess(request));
     }
 
 }
