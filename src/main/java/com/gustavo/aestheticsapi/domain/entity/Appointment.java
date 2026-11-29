@@ -9,9 +9,12 @@ import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
 import java.time.LocalDateTime;
+import java.math.BigDecimal;
+import java.util.UUID;
 
 @Entity
-@Table (name = "appointments")
+@Table(name = "appointments", uniqueConstraints = @UniqueConstraint(
+        name = "uk_appointment_client_request", columnNames = {"client_id", "request_key"}))
 @Getter
 @Setter
 @NoArgsConstructor
@@ -39,6 +42,13 @@ public class Appointment {
 
     @Column (nullable = false)
     private LocalDateTime scheduledAt;
+
+    private Integer bookedDurationMinutes;
+
+    private BigDecimal bookedPrice;
+
+    @Column(name = "request_key")
+    private UUID requestKey;
 
     @Enumerated (EnumType.STRING)
     private AppointmentStatus status;

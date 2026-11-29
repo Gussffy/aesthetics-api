@@ -6,6 +6,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
@@ -46,9 +47,10 @@ public class SecurityConfig {
                         (request, response, exception) -> response.setStatus(HttpServletResponse.SC_UNAUTHORIZED)))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.GET, "/web/auth/csrf").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/web/auth/session").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/web/public/**").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/web/auth/session", "/web/auth/register", "/web/auth/activate").permitAll()
                         .requestMatchers(HttpMethod.GET, "/web/auth/session").authenticated()
-                        .requestMatchers(HttpMethod.GET, "/web/appointments/agenda").authenticated()
+                        .requestMatchers("/web/admin/**", "/web/owner/**", "/web/appointments/**").authenticated()
                         .anyRequest().denyAll())
                 .logout(logout -> logout
                         .logoutUrl("/web/auth/logout")
@@ -59,13 +61,18 @@ public class SecurityConfig {
 
     @Bean
     @Order(2)
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain securityFilterChain(HttpSecurity http,
+            @Value("${app.legacy-api.enabled:false}") boolean enableLegacy) throws Exception {
         http
                 .csrf(csrf -> csrf.disable())
                 .sessionManagement(session ->
                         session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/auth/**").permitAll()
+                .authorizeHttpRequests(auth -> {
+                    if (!enableLegacy) {
+                        auth.requestMatchers("/auth/**", "/users/**", "/appointments/**", "/payments/**",
+                                "/dashboard/**", "/branches/**", "/branchs-services/**", "/services/**", "/admin/**").denyAll();
+                    }
+                    auth.requestMatchers("/auth/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/users").permitAll()
                         .requestMatchers(HttpMethod.GET, "/*/home").permitAll()
                         .requestMatchers(HttpMethod.GET, "/*/services/active").permitAll()
@@ -74,8 +81,8 @@ public class SecurityConfig {
                                 "/swagger-ui.html",
                                 "/v3/api-docs/**"
                         ).permitAll()
-                        .anyRequest().authenticated()
-                )
+                        .anyRequest().authenticated();
+                })
                 .addFilterBefore(jwtAuthenticationFilter,
                         UsernamePasswordAuthenticationFilter.class);
         return http.build();

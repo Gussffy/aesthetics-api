@@ -11,6 +11,8 @@ public interface EstablishmentRepository extends JpaRepository<Establishment, Lo
 
     boolean existsBySlug(String slug);
 
+    boolean existsByNameIgnoreCase(String name);
+
     Optional<Establishment> findByOwnerEmail(String ownerEmail);
 
     boolean existsByOwnerEmail(String ownerEmail);

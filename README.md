@@ -220,46 +220,26 @@ POSTGRES_PASSWORD=altere_esta_senha
 Suba o banco:
 
 ```bash
-docker compose up -d
+docker compose up -d --wait postgres
 ```
 
-O profile `prod` espera as variáveis abaixo:
-
-| Variável | Descrição | Exemplo local |
-|---|---|---|
-| `SPRING_PROFILES_ACTIVE` | Profile ativo | `prod` |
-| `DB_HOST` | Host do PostgreSQL | `localhost` |
-| `DB_PORT` | Porta do PostgreSQL | `5432` |
-| `DB_NAME` | Nome do banco | `aestheticsdb` |
-| `DB_USER` | Usuário do banco | `aesthetics` |
-| `DB_PASSWORD` | Senha do banco | mesmo valor de `POSTGRES_PASSWORD` |
-| `DDL_AUTO` | Estratégia de schema do Hibernate | `update` para desenvolvimento local |
+O perfil `local-postgres` lê as credenciais do mesmo `.env` na raiz, conecta ao PostgreSQL em `127.0.0.1:5432` e atualiza o schema existente. O backend escuta em loopback e aceita o cookie de sessão por HTTP para o teste local.
 
 Windows PowerShell:
 
 ```powershell
-$env:SPRING_PROFILES_ACTIVE="prod"
-$env:DB_HOST="localhost"
-$env:DB_PORT="5432"
-$env:DB_NAME="aestheticsdb"
-$env:DB_USER="aesthetics"
-$env:DB_PASSWORD="altere_esta_senha"
-$env:DDL_AUTO="update"
-.\mvnw.cmd spring-boot:run
+.\mvnw.cmd "-Dspring-boot.run.profiles=local-postgres" spring-boot:run
 ```
 
 Linux ou macOS:
 
 ```bash
-export SPRING_PROFILES_ACTIVE=prod
-export DB_HOST=localhost
-export DB_PORT=5432
-export DB_NAME=aestheticsdb
-export DB_USER=aesthetics
-export DB_PASSWORD=altere_esta_senha
-export DDL_AUTO=update
-./mvnw spring-boot:run
+./mvnw -Dspring-boot.run.profiles=local-postgres spring-boot:run
 ```
+
+Para iniciar a interface web, siga o [guia do frontend](frontend/README.md).
+
+O fluxo web usa as rotas `/web/**`. As rotas JWT legadas de operação são habilitadas no perfil `dev` para desenvolvimento e testes com H2. Em ambientes do fluxo web, a configuração padrão protege o isolamento das contas por meio das rotas de sessão e das consultas por dono e cliente.
 
 Para encerrar o PostgreSQL:
 

@@ -8,6 +8,7 @@ import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 
 @Entity
 @Table(
@@ -46,6 +47,12 @@ public class Branch {
 
     @Column(nullable = false)
     private Boolean active = true;
+
+    private Integer workingDays;
+
+    private LocalTime opensAt;
+
+    private LocalTime closesAt;
 
     @CreationTimestamp
     private LocalDateTime createdAt;

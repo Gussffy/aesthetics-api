@@ -46,6 +46,9 @@ public class AuthService {
         if (!Boolean.TRUE.equals(user.getFirstAccess())) {
             throw new ConflictException("Primeiro acesso já foi realizado para o email: " + request.email());
         }
+        if (user.getOwnerInviteHash() != null) {
+            throw new ConflictException("Use o link de convite emitido pelo administrador.");
+        }
 
         user.setPassword(passwordEncoder.encode(request.password()));
         user.setFirstAccess(false);
