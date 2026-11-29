@@ -28,7 +28,9 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.security.access.AccessDeniedException;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -37,6 +39,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -216,6 +219,35 @@ class AppointmentServiceTest {
         when(appointmentRepository.findById(999L)).thenReturn(Optional.empty());
 
         assertThrows(ResourceNotFoundException.class, () -> appointmentService.cancel(999L));
+    }
+
+    @Test
+    void should_load_agenda_from_the_owners_establishment() {
+        User owner = user(10L, "Proprietário");
+        owner.setEstablishment(establishment(20L));
+        AestheticService service = aestheticService(2L, "Limpeza");
+        service.setPrice(new BigDecimal("45.00"));
+        Appointment appointment = new Appointment();
+        appointment.setId(30L);
+        appointment.setClient(user(1L, "Cliente"));
+        appointment.setService(service);
+        appointment.setStatus(AppointmentStatus.CONFIRMED);
+        when(appointmentRepository.findByEstablishmentId(20L)).thenReturn(List.of(appointment));
+
+        assertThat(appointmentService.findAgenda(owner)).singleElement().satisfies(item -> {
+            assertThat(item.id()).isEqualTo(30L);
+            assertThat(item.clientName()).isEqualTo("Cliente");
+            assertThat(item.serviceName()).isEqualTo("Limpeza");
+            assertThat(item.servicePrice()).isEqualByComparingTo("45.00");
+        });
+    }
+
+    @Test
+    void should_deny_agenda_for_an_owner_without_an_establishment() {
+        User owner = user(10L, "Proprietário");
+
+        assertThrows(AccessDeniedException.class, () -> appointmentService.findAgenda(owner));
+        verifyNoInteractions(appointmentRepository);
     }
 
     private Establishment establishment(Long id) {

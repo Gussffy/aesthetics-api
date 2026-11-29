@@ -2,6 +2,7 @@ package com.gustavo.aestheticsapi.service;
 
 import com.gustavo.aestheticsapi.domain.entity.*;
 import com.gustavo.aestheticsapi.domain.enums.AppointmentStatus;
+import com.gustavo.aestheticsapi.dto.AgendaAppointmentResponseDTO;
 import com.gustavo.aestheticsapi.dto.AppointmentRequestDTO;
 import com.gustavo.aestheticsapi.dto.AppointmentResponseDTO;
 import com.gustavo.aestheticsapi.exception.ResourceNotFoundException;
@@ -10,6 +11,7 @@ import com.gustavo.aestheticsapi.exception.ServiceUnavailableException;
 import com.gustavo.aestheticsapi.exception.ConflictException;
 import com.gustavo.aestheticsapi.repository.*;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -106,6 +108,23 @@ public class AppointmentService {
                         appointment.getService().getName(),
                         appointment.getScheduledAt(),
                         appointment.getStatus()
+                ))
+                .toList();
+    }
+
+    public List<AgendaAppointmentResponseDTO> findAgenda(User owner) {
+        if (owner.getEstablishment() == null) {
+            throw new AccessDeniedException("Conta sem estabelecimento vinculado");
+        }
+
+        return appointmentRepository.findByEstablishmentId(owner.getEstablishment().getId()).stream()
+                .map(appointment -> new AgendaAppointmentResponseDTO(
+                        appointment.getId(),
+                        appointment.getClient().getName(),
+                        appointment.getService().getName(),
+                        appointment.getScheduledAt(),
+                        appointment.getStatus(),
+                        appointment.getService().getPrice()
                 ))
                 .toList();
     }
